@@ -1,0 +1,30 @@
+name: Publish container
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Test
+        run: python3 -m unittest -v
+      - name: Build and publish
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPOSITORY: ${{ github.repository }}
+          ACTOR: ${{ github.actor }}
+          SERVER_URL: ${{ github.server_url }}
+        run: |
+          image="ghcr.io/${REPOSITORY,,}"
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$ACTOR" --password-stdin
+          docker build --label "org.opencontainers.image.source=$SERVER_URL/$REPOSITORY" -t "$image:latest" -t "$image:$GITHUB_SHA" .
+          docker push "$image:latest"
+          docker push "$image:$GITHUB_SHA"

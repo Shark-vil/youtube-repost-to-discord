@@ -10,6 +10,25 @@ Monitor one YouTube channel and post new videos, Shorts, livestreams and premier
 4. Copy `.env.example` to `.env`, then set `YOUTUBE_CHANNEL_ID`, `DISCORD_WEBHOOK_URL`, and `MESSAGE`. Discord formatting such as `**bold**` and `*italic*` is supported. `@everyone` is enabled when included in the message, subject to Discord permissions.
 5. Run `docker compose up -d --build`. View logs with `docker compose logs -f` and stop with `docker compose down`.
 
+## Use the published image
+
+Create `.env` as described above and use this `docker-compose.yml` instead of building locally:
+
+```yaml
+services:
+  notifier:
+    image: ghcr.io/shark-vil/youtube-repost-to-discord:latest
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      - notifier-data:/data
+
+volumes:
+  notifier-data:
+```
+
+Run `docker compose up -d`. To update, run `docker compose pull` followed by `docker compose up -d`. The workflow publishes on pushes to `master`; package owners may need to set the package visibility to public in GitHub package settings after the first publication.
+
 On the first successful feed check, existing entries are saved without posting. Later entries are posted once when discovered, including scheduled streams and premieres as soon as they appear in the feed. A YouTube link is included in each message so Discord can generate its video preview; playback depends on Discord and the video's settings.
 
 `POLL_INTERVAL_SECONDS` defaults to 600 and cannot be less than 600. YouTube can delay entries or temporarily block or fail requests. The notifier backs off after errors, but no polling interval guarantees immunity from IP limits. YouTube's feed has a limited recent history, so a long outage can cause missed uploads. It may not expose every stream or premiere at the desired time.
