@@ -1,3 +1,4 @@
+import http.client
 import json
 import logging
 import os
@@ -15,9 +16,13 @@ VIDEO_ID = re.compile(r"[A-Za-z0-9_-]{11}\Z")
 CHANNEL_ID = re.compile(r"UC[A-Za-z0-9_-]{22}\Z")
 
 
+class InvalidStateError(ValueError):
+    pass
+
+
 def parse_feed(data, channel_id):
     root = ET.fromstring(data)
-    if root.tag != ATOM + "feed" or root.findtext(YT + "channelId") != channel_id:
+    if root.tag != ATOM + "feed" or root.findtext(YT + "channelId") not in (channel_id, channel_id[2:]):
         raise ValueError("Invalid feed or channel ID")
     videos = []
     for entry in root.findall(ATOM + "entry"):
@@ -58,8 +63,12 @@ def run_once(channel_id, webhook, message, path):
         return
     with path.open(encoding="utf-8") as file:
         state = json.load(file)
-    if state.get("channel_id") != channel_id or not isinstance(state.get("seen"), list):
-        raise ValueError("State does not match configured channel")
+    if not isinstance(state, dict) or state.get("channel_id") != channel_id:
+        raise InvalidStateError("State does not match configured channel")
+    if not isinstance(state.get("seen"), list) or not all(
+        isinstance(video_id, str) and VIDEO_ID.fullmatch(video_id) for video_id in state["seen"]
+    ):
+        raise InvalidStateError("State contains an invalid video history")
     seen = set(state["seen"])
     for video_id in videos:
         if video_id in seen:
@@ -90,7 +99,7 @@ def main():
         try:
             run_once(channel_id, webhook, message, path)
             delay = interval
-        except (OSError, ValueError, ET.ParseError) as error:
+        except (OSError, ValueError, ET.ParseError, http.client.HTTPException) as error:
             # URLs can contain webhook secrets, so never log exception text.
             delay = min(delay * 2, max(interval, 3600))
             if isinstance(error, urllib.error.HTTPError) and error.code == 429:
