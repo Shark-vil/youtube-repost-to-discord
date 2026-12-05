@@ -8,7 +8,7 @@ Monitor one YouTube channel and post new videos, Shorts, livestreams and premier
 2. Find the channel's ID in YouTube's channel settings or its channel page source; it starts with `UC`. It is not the `@handle`.
 3. Create a webhook in the target Discord channel's settings and copy its URL. Keep this URL secret: anyone with it can post to the channel.
 4. Copy `.env.example` to `.env`, then set `YOUTUBE_CHANNEL_ID`, `DISCORD_WEBHOOK_URL`, and `MESSAGE`. Discord formatting such as `**bold**` and `*italic*` is supported. `@everyone` is enabled when included in the message, subject to Discord permissions.
-5. Run `docker compose up -d --build`. View logs with `docker compose logs -f` and stop with `docker compose down`.
+5. Run `docker compose up -d --build`. View logs with `docker compose logs -f yt-to-ds` and stop with `docker compose down`.
 
 ## Use the published image
 
@@ -16,7 +16,7 @@ Create `.env` as described above and use this `docker-compose.yml` instead of bu
 
 ```yaml
 services:
-  notifier:
+  yt-to-ds:
     image: ghcr.io/shark-vil/youtube-repost-to-discord:latest
     restart: unless-stopped
     env_file: .env

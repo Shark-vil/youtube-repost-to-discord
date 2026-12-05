@@ -8,7 +8,7 @@
 2. Найдите ID YouTube-канала: он начинается с `UC` и отличается от имени `@handle`.
 3. Создайте webhook в настройках нужного канала Discord и скопируйте URL. Храните его в секрете: любой владелец URL может отправлять сообщения в канал.
 4. Скопируйте `.env.example` в `.env` и заполните `YOUTUBE_CHANNEL_ID`, `DISCORD_WEBHOOK_URL` и `MESSAGE`. Текст поддерживает разметку Discord, например `**жирный**` и `*курсив*`. Упоминание `@everyone` разрешено при наличии соответствующих прав в Discord.
-5. Запустите `docker compose up -d --build`. Журнал: `docker compose logs -f`. Остановка: `docker compose down`.
+5. Запустите `docker compose up -d --build`. Журнал: `docker compose logs -f yt-to-ds`. Остановка: `docker compose down`.
 
 ## Запуск готового образа
 
@@ -16,7 +16,7 @@
 
 ```yaml
 services:
-  notifier:
+  yt-to-ds:
     image: ghcr.io/shark-vil/youtube-repost-to-discord:latest
     restart: unless-stopped
     env_file: .env

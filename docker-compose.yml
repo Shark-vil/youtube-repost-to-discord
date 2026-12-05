@@ -1,5 +1,5 @@
 services:
-  notifier:
+  yt-to-ds:
     build: .
     restart: unless-stopped
     env_file: .env
