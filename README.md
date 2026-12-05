@@ -21,11 +21,10 @@ services:
     restart: unless-stopped
     env_file: .env
     volumes:
-      - notifier-data:/data
-
-volumes:
-  notifier-data:
+      - ./data:/data
 ```
+
+Create `./data` next to the Compose file and make it writable by the container user (`nobody`). If you're switching from the named volume, copy its `state.json` into `./data` before starting the container.
 
 Run `docker compose up -d`. To update, run `docker compose pull` followed by `docker compose up -d`. The workflow publishes on pushes to `master`; package owners may need to set the package visibility to public in GitHub package settings after the first publication.
 
@@ -33,6 +32,6 @@ On the first successful feed check, existing entries are saved without posting. 
 
 `POLL_INTERVAL_SECONDS` defaults to 600 and cannot be less than 600. YouTube can delay entries or temporarily block or fail requests. The notifier backs off after errors, but no polling interval guarantees immunity from IP limits. YouTube's feed has a limited recent history, so a long outage can cause missed uploads. It may not expose every stream or premiere at the desired time.
 
-State is kept in the Docker volume `notifier-data`. Keep this volume when updating or restarting. Removing it resets the initial baseline; current feed entries will then be skipped. Use a separate volume for a different channel. A lost Discord response after a successful post can cause a duplicate on retry.
+State is kept in `./data/state.json` for the published-image example and in the Docker volume `notifier-data` for the repository's Compose file. Keep the state file when updating or restarting. Removing it resets the initial baseline, so current feed entries will be skipped. Use separate storage for a different channel. A lost Discord response after a successful post can cause a duplicate on retry.
 
 For a local run, set the same environment variables and run `python app.py` with Python 3.12 or later. State defaults to `data/state.json`; `STATE_PATH` changes its location. Run tests with `python -m unittest -v`.
